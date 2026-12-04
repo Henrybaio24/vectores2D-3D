@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora y Guía Gráfica de Vectores 2D y 3D</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<div class="container">
+  <!-- ENCABEZADO -->
+  <header>
+    <h1>📐 Calculadora & Guía Gráfica de Vectores</h1>
+    <p>Operaciones de Suma y Resta Vectorial en 2D y 3D: Análisis Riguroso Paso a Paso y Guía Didáctica de Trazado a Mano.</p>
+  </header>
+
+  <!-- CONTENEDOR PRINCIPAL -->
+  <div class="layout-grid">
+    
+    <!-- COLUMNA IZQUIERDA: CONTROLES Y PARÁMETROS -->
+    <aside style="display: flex; flex-direction: column; gap: 1.25rem;">
+      <div class="card">
+        <div class="card-title">
+          <span>Configuración de Operación</span>
+        </div>
+        <p class="help-text">Selecciona la dimensión de trabajo y la operación matemática requerida. Los cálculos y gráficos se actualizan de forma continua.</p>
+
+        <!-- Selector de Modo -->
+        <div class="controls-group">
+          <label style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Dimensión:</label>
+          <div class="segmented-control">
+            <button id="btnDim2D" aria-pressed="true" class="segmented-btn active" onclick="setDimension('2D')">Plano 2D (x, y)</button>
+            <button id="btnDim3D" aria-pressed="false" class="segmented-btn" onclick="setDimension('3D')">Espacio 3D (x, y, z)</button>
+          </div>
+        </div>
+
+        <!-- Selector de Operación -->
+        <div class="controls-group">
+          <label style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Operación:</label>
+          <div class="segmented-control">
+            <button id="btnOpAdd" aria-pressed="true" class="segmented-btn active" onclick="setOperation('add')">Suma (+)</button>
+            <button id="btnOpSub" aria-pressed="false" class="segmented-btn" onclick="setOperation('sub')">Resta (−)</button>
+          </div>
+        </div>
+
+        <!-- Casilla Vector C -->
+        <div>
+          <label class="checkbox-label">
+            <input type="checkbox" id="chkVectorC" onchange="toggleVectorC()">
+            <span>Agregar tercer vector C (polígono)</span>
+          </label>
+        </div>
+
+        <!-- Banner de Error de Entrada -->
+        <div id="errorBanner" class="error-banner" role="alert">
+          Completa todos los campos con números válidos.
+        </div>
+
+        <!-- Vectores de Entrada -->
+        <div class="controls-group">
+          <!-- Vector A -->
+          <div class="vector-input-box" style="border-left: 3px solid var(--color-a);">
+            <div class="vector-badge" style="color: var(--color-a);">
+              <span class="badge-dot" style="background: var(--color-a);"></span>
+              <span>Vector A</span>
+            </div>
+            <div id="gridA" class="coord-grid dim-2d">
+              <div class="input-field">
+                <label>x<sub>A</sub></label>
+                <input type="number" id="inAx" step="any" value="4" oninput="recompute()">
+              </div>
+              <div class="input-field">
+                <label>y<sub>A</sub></label>
+                <input type="number" id="inAy" step="any" value="1" oninput="recompute()">
+              </div>
+              <div class="input-field col-z hidden" id="boxAz">
+                <label>z<sub>A</sub></label>
+                <input type="number" id="inAz" step="any" value="1" oninput="recompute()">
+              </div>
+            </div>
+          </div>
+
+          <!-- Vector B -->
+          <div class="vector-input-box" style="border-left: 3px solid var(--color-b);">
+            <div class="vector-badge" style="color: var(--color-b);">
+              <span class="badge-dot" style="background: var(--color-b);"></span>
+              <span>Vector B</span>
+            </div>
+            <div id="gridB" class="coord-grid dim-2d">
+              <div class="input-field">
+                <label>x<sub>B</sub></label>
+                <input type="number" id="inBx" step="any" value="2" oninput="recompute()">
+              </div>
+              <div class="input-field">
+                <label>y<sub>B</sub></label>
+                <input type="number" id="inBy" step="any" value="3" oninput="recompute()">
+              </div>
+              <div class="input-field col-z hidden" id="boxBz">
+                <label>z<sub>B</sub></label>
+                <input type="number" id="inBz" step="any" value="4" oninput="recompute()">
+              </div>
+            </div>
+          </div>
+
+          <!-- Vector C -->
+          <div id="containerVectorC" class="vector-input-box hidden" style="border-left: 3px solid var(--color-c);">
+            <div class="vector-badge" style="color: var(--color-c);">
+              <span class="badge-dot" style="background: var(--color-c);"></span>
+              <span>Vector C</span>
+            </div>
+            <div id="gridC" class="coord-grid dim-2d">
+              <div class="input-field">
+                <label>x<sub>C</sub></label>
+                <input type="number" id="inCx" step="any" value="-1" oninput="recompute()">
+              </div>
+              <div class="input-field">
+                <label>y<sub>C</sub></label>
+                <input type="number" id="inCy" step="any" value="2" oninput="recompute()">
+              </div>
+              <div class="input-field col-z hidden" id="boxCz">
+                <label>z<sub>C</sub></label>
+                <input type="number" id="inCz" step="any" value="1" oninput="recompute()">
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- TARJETA ANALÍTICA -->
+      <div class="card analytical-card">
+        <div class="card-title">
+          <span>Forma Analítica Normal (Componentes)</span>
+          <div class="buttons-row">
+            <button class="btn" onclick="copyAnalyticalPart('lead')">Copiar cabecera</button>
+            <button class="btn btn-primary" onclick="copyAnalyticalPart('all')">Copiar todo</button>
+          </div>
+        </div>
+        <p class="help-text">Método estándar por componentes cartesianas (i, j, k). Sirve para 2D y 3D. Listo para copiar.</p>
+
+        <!-- Bloque 1: Suma / Resta por componentes -->
+        <div id="analyticalLead" class="block-lead">
+          <!-- Generado dinámicamente -->
+        </div>
+
+        <!-- Secciones enumeradas 1 a 7 -->
+        <div id="analyticalSections" class="analytical-sections">
+          <!-- Generado dinámicamente -->
+        </div>
+      </div>
+    </aside>
+
+    <!-- COLUMNA DERECHA: REPRESENTACIONES GRÁFICAS -->
+    <main style="display: flex; flex-direction: column; gap: 1.25rem;">
+      
+      <!-- SECCIÓN 2D: PARALELOGRAMO Y POLÍGONO -->
+      <div id="section2D" class="card" style="gap: 1.25rem;">
+        <div>
+          <h2 style="font-size: 1.15rem; font-weight: 700;">Gráficos en el Plano 2D</h2>
+          <p class="help-text">Dos lienzos independientes dibujados con Canvas 2D nativo. Incluyen cuadrícula cartesiana, componentes punteadas en los ejes y arcos angulares.</p>
+        </div>
+
+        <div class="canvas-legend">
+          <div class="legend-item"><span class="legend-line" style="background: var(--color-a);"></span><span>Vector A</span></div>
+          <div class="legend-item"><span class="legend-line" style="background: var(--color-b);"></span><span>Vector B</span></div>
+          <span id="legendSubB" class="legend-item hidden"><span class="legend-line" style="background: #107555; border: 1px dashed #fff;"></span><span>Vector −B</span></span>
+          <span id="legendC" class="legend-item hidden"><span class="legend-line" style="background: var(--color-c);"></span><span>Vector C</span></span>
+          <div class="legend-item"><span class="legend-line" style="background: var(--color-r);"></span><span>Resultante R</span></div>
+          <div class="legend-item"><span class="legend-line" style="background: var(--color-phi);"></span><span>Ángulo φ / θ</span></div>
+          <div style="margin-left: auto; display: flex; align-items: center; gap: 0.5rem;">
+            <button class="btn" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;" onclick="resetLabelOffsets()">↺ Restablecer etiquetas</button>
+            <span style="font-size: 0.72rem; color: var(--text-muted);">✋ Arrastra cualquier cartel con el mouse o dedo</span>
+          </div>
+        </div>
+
+        <!-- Lienzo 1: Paralelogramo -->
+        <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+          <h3 style="font-size: 0.92rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">
+            1. Método del Paralelogramo
+          </h3>
+          <p id="parallelogramNote" class="help-text hidden">El paralelogramo combina solo dos vectores: aquí se muestra la resultante parcial A ± B. La resultante final con C está en el Método del Polígono.</p>
+          <div class="canvas-wrapper">
+            <canvas id="canvasParallelogram" role="img" aria-label="Método del paralelogramo en el plano 2D"></canvas>
+          </div>
+          <div class="analytical-card" style="display:flex; flex-direction:column; gap:0.6rem;">
+            <div class="card-title">
+              <span>Forma analítica · Paralelogramo</span>
+              <div class="buttons-row">
+                <button class="btn" onclick="copyAnalyticalPart('lead','parallLead','parallSections')">Copiar cabecera</button>
+                <button class="btn btn-primary" onclick="copyAnalyticalPart('all','parallLead','parallSections')">Copiar todo</button>
+              </div>
+            </div>
+            <div id="parallLead" class="block-lead"></div>
+            <div id="parallSections" class="analytical-sections"></div>
+          </div>
+        </div>
+
+        <!-- Lienzo 2: Polígono (Cabeza con cola) -->
+        <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+          <h3 style="font-size: 0.92rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">
+            2. Método del Polígono (Cabeza con Cola)
+          </h3>
+          <div class="canvas-wrapper">
+            <canvas id="canvasPolygon" role="img" aria-label="Método del polígono (cabeza con cola) en el plano 2D"></canvas>
+          </div>
+          <div class="analytical-card" style="display:flex; flex-direction:column; gap:0.6rem;">
+            <div class="card-title">
+              <span>Forma analítica · Polígono</span>
+              <div class="buttons-row">
+                <button class="btn" onclick="copyAnalyticalPart('lead','polyLead','polySections')">Copiar cabecera</button>
+                <button class="btn btn-primary" onclick="copyAnalyticalPart('all','polyLead','polySections')">Copiar todo</button>
+              </div>
+            </div>
+            <div id="polyLead" class="block-lead"></div>
+            <div id="polySections" class="analytical-sections"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECCIÓN 3D: GUÍA PASO A PASO PARA DIBUJAR A MANO -->
+      <div id="section3D" class="card hidden" style="gap: 1.25rem;">
+        <div>
+          <h2 style="font-size: 1.15rem; font-weight: 700;">Gráfico 3D: Guía Paso a Paso para Dibujar a Mano</h2>
+          <p class="help-text">Gráfico 3D interactivo: gíralo con el mouse o el dedo, acércalo con la rueda y avanza paso a paso (Z vertical, Y horizontal, X hacia ti).</p>
+        </div>
+
+        <!-- Barra de navegación de pasos -->
+        <div class="step-controls">
+          <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
+            <button class="btn" onclick="step3DNav(-1)">◀ Anterior</button>
+            <button class="btn" onclick="step3DNav(1)">Siguiente ▶</button>
+            <button class="btn" onclick="step3DSetAll()">Ver todo</button>
+            <button class="btn" onclick="setView3D('iso')">🧊 Isométrica</button>
+            <button class="btn" onclick="setView3D('front')">Frontal</button>
+            <button class="btn" onclick="setView3D('side')">Lateral</button>
+            <button class="btn" onclick="setView3D('top')">Superior</button>
+            <button class="btn" id="btnToggleLabels3D" onclick="toggleLabels3D()">👁️ Ocultar/Mostrar carteles</button>
+            <button class="btn" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;" onclick="resetLabelOffsets()">↺ Restablecer etiquetas</button>
+          </div>
+          <span style="font-size: 0.75rem; color: var(--text-muted); margin-left: auto;">🖱️ Arrastra el fondo para girar · rueda para zoom · arrastra un cartel para moverlo</span>
+          <span id="stepBadge3D" class="step-badge">Paso 0 de 7</span>
+        </div>
+
+        <!-- Lienzo 3D en Canvas -->
+        <div class="canvas-wrapper">
+          <canvas id="canvas3D" role="img" aria-label="Guía paso a paso del vector en 3D"></canvas>
+        </div>
+
+        <!-- Descripción pedagógica del paso actual -->
+        <div id="stepDescriptionBox" class="step-description-box">
+          <!-- Texto del paso -->
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- Elemento oculto para compatibilidad con execCommand en portapapeles -->
+<textarea id="hiddenCopyArea" style="position: absolute; left: -9999px; top: 0;" aria-hidden="true"></textarea>
+
+<!-- Toast de Notificaciones -->
+<div id="toast">Notificación</div>
+
+<!-- Módulos JavaScript separados por responsabilidad -->
+<script src="js/state.js"></script>
+<script src="js/math.js"></script>
+<script src="js/analytical.js"></script>
+<script src="js/canvas-core.js"></script>
+<script src="js/canvas-2d.js"></script>
+<script src="js/canvas-3d.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
